@@ -87,6 +87,11 @@ class BulkProductRepository implements BulkProductRepositoryInterface
     public function findById($id)
     {
         $product = BulkProduct::find($id);
+        // A "removed" product (e.g. taken down after a DMCA notice) is not
+        // public: only admins can still load it, to edit or restore it.
+        if ($product && $product->visibility === 'removed' && optional(auth('sanctum')->user())->user_level_id != 1) {
+            return Helper::error('This product is no longer available', Response::HTTP_NOT_FOUND);
+        }
         if ($product) {
             return new PublicBulkProductResource($product);
         } else {

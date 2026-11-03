@@ -177,7 +177,7 @@ class WalletRepository implements WalletRepositoryInterface
 
         if ($bulkProduct) {
 
-            if ($bulkProduct->visibility === 'onHold') {
+            if (in_array($bulkProduct->visibility, ['onHold', 'removed'], true)) {
                 throw new \Exception('This product is currently unavailable');
             }
 
@@ -236,7 +236,7 @@ class WalletRepository implements WalletRepositoryInterface
         if ($package) {
             $subscription = Subscription::find($package->subscription_id);
 
-            if ($subscription && optional($subscription->contributionProduct)->visibility === 'onHold') {
+            if ($subscription && in_array(optional($subscription->contributionProduct)->visibility, ['onHold', 'removed'], true)) {
                 throw new \Exception('This product is currently unavailable');
             }
 

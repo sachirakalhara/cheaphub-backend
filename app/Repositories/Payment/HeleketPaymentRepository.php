@@ -91,7 +91,7 @@ class HeleketPaymentRepository implements HeleketPaymentRepositoryInterface
                     return response()->json(['message' => 'Package not found'], Response::HTTP_NOT_FOUND);
                 }
 
-                if (optional($package->subscription->contributionProduct)->visibility === 'onHold') {
+                if (in_array(optional($package->subscription->contributionProduct)->visibility, ['onHold', 'removed'], true)) {
                     return response()->json(['message' => 'This product is currently unavailable'], Response::HTTP_BAD_REQUEST);
                 }
 
@@ -117,7 +117,7 @@ class HeleketPaymentRepository implements HeleketPaymentRepositoryInterface
                     return response()->json(['message' => 'Bulk product not found'], Response::HTTP_NOT_FOUND);
                 }
 
-                if ($bulkProduct->visibility === 'onHold') {
+                if (in_array($bulkProduct->visibility, ['onHold', 'removed'], true)) {
                     return response()->json(['message' => 'This product is currently unavailable'], Response::HTTP_BAD_REQUEST);
                 }
 
