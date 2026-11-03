@@ -66,6 +66,7 @@ E-commerce (digital accounts/subscriptions). Owner Sachira, Sri Lanka. Prod http
 
 ## Security / payments
 - onHold products blocked at add-to-cart + Marx + Heleket + Wallet. `unlisted` MUST stay purchasable (reseller links). Admin uses public `contribution/product/{id}`.
+- **"removed" product visibility** (DMCA takedowns; cc583fe backend, 13107d6 admin, customer page notice): public contribution/bulk findById → 404 unless admin (`auth(sanctum)` user_level_id 1); blocked in cart + Marx/Heleket/Wallet alongside onHold; store/sitemap only show open. Never hard-delete products with paid orders.
 - Marx key in `.env` `MARX_MERCHANT_KEY`. `is_wallet` overloaded: gateway flows = top-up; WalletRepository = paid-with-wallet.
 - Payment flows highest-risk: test on dev first.
 - **Login rate limits** were built and reverted before deploy (6b7308c → e5d7ddf) — user declined ("don't want too many fixes"). Don't redo without asking.
