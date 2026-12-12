@@ -57,6 +57,7 @@ E-commerce (digital accounts/subscriptions). Owner Sachira, Sri Lanka. Prod http
 - Ticket sidebar: Order Number / Customer Name open in new tab, email mailto, bulk price uses `bulk_product.price`. Ticket list: Order Number column; status/page/search kept in URL (history.replace).
 - Chat avatars: admin = CheapHub logo, customer = initials.
 - Ticket subscription status (a32adb4 admin, f8dddc6 backend): `utility/orderSubscriptionStatus.js` mirrors customer `utils.ts checkOrderValidStatus` + `orderCard.tsx getStatusBadge` — **change both together**. `chat/LinkedOrderStatus.js` box in sidebar + mobile; list badge uses `order.items.package:id,expiry_duration` eager load in TicketRepository::all.
+- **Admin ticket unread/top** (backend 099c528, admin): tickets.last_customer_activity_at + admin_unread (migration 2026_12_12_100000). New ticket/customer reply → top + unread; admin reply → read; admin list ordered COALESCE(last_customer_activity_at, created_at) DESC (customers unchanged). POST v1/ticket/mark-read called when admin opens an unread ticket. Admin-only by user choice.
 - Ticket sidebar description still shows raw HTML for some products — **user said leave it**.
 
 ## Coupons
