@@ -64,4 +64,13 @@ class TicketController extends Controller
 
     }
 
+    public function markRead(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        return $this->ticketRepository->markRead($request);
+    }
+
 }

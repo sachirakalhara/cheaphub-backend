@@ -86,6 +86,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/ticket', [TicketController::class, 'store']);
         Route::post('/ticket/comment', [TicketController::class, 'addComment']);
         Route::post('/ticket/status-change', [TicketController::class, 'statusChange']);
+        Route::post('/ticket/mark-read', [TicketController::class, 'markRead']);
 
         Route::post('/review/create', [ReviewController::class, 'store']);
         Route::put('/review/update', [ReviewController::class, 'update']);

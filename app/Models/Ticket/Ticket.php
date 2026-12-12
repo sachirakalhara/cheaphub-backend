@@ -12,7 +12,12 @@ class Ticket extends Model
 {
     use HasFactory;
     
-    protected $fillable = ['id','ticket_number', 'order_id', 'customer_id', 'subject', 'description', 'status'];
+    protected $fillable = ['id','ticket_number', 'order_id', 'customer_id', 'subject', 'description', 'status', 'last_customer_activity_at', 'admin_unread'];
+
+    protected $casts = [
+        'last_customer_activity_at' => 'datetime',
+        'admin_unread' => 'boolean',
+    ];
 
     public function order()
     {

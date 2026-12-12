@@ -38,10 +38,19 @@ class TicketRepository implements TicketRepositoryInterface
 
         // order.items.package (duration only) lets the admin ticket list show
         // whether the linked subscription is Active or Expired.
-        if ($request->input('all', false)) {
-            $order_list = $query->with(['order', 'order.items', 'order.items.package:id,expiry_duration', 'customer', 'comments.user'])->orderBy('created_at', 'desc')->get();
+        // Admins see tickets with the most recent customer activity (new ticket
+        // or customer reply) first; customers keep newest-created first.
+        $query->with(['order', 'order.items', 'order.items.package:id,expiry_duration', 'customer', 'comments.user']);
+        if ($isAdmin) {
+            $query->orderByRaw('COALESCE(last_customer_activity_at, created_at) DESC')->orderBy('id', 'desc');
         } else {
-            $order_list = $query->with(['order', 'order.items', 'order.items.package:id,expiry_duration', 'customer', 'comments.user'])->orderBy('created_at', 'desc')->paginate(10);
+            $query->orderBy('created_at', 'desc');
+        }
+
+        if ($request->input('all', false)) {
+            $order_list = $query->get();
+        } else {
+            $order_list = $query->paginate(10);
         }
 
         if ($order_list->isNotEmpty()) {
@@ -76,6 +85,9 @@ class TicketRepository implements TicketRepositoryInterface
             'customer' => $user,
             'subject' => $data->subject,
             'description' => $data->description,
+            // A new ticket goes to the top of the admin list as unread.
+            'last_customer_activity_at' => now(),
+            'admin_unread' => true,
         ]);
         $user->notify(new TicketNotification($ticket,'customer'));
 
@@ -138,6 +150,14 @@ class TicketRepository implements TicketRepositoryInterface
             'message' => $data->message ?? '',
         ], $attachment));
 
+        // Admin ticket list: a customer reply moves the ticket to the top and
+        // marks it unread; an admin reply means it has been read.
+        if ($isAdmin) {
+            $ticket->forceFill(['admin_unread' => false])->save();
+        } else {
+            $ticket->forceFill(['last_customer_activity_at' => now(), 'admin_unread' => true])->save();
+        }
+
         if ($isAdmin) {
             $user = User::find($ticket->order->user_id);
             $user->notify(new TicketReplyNotification($ticket, 'customer'));
@@ -172,6 +192,22 @@ class TicketRepository implements TicketRepositoryInterface
             'message' => 'Ticket status updated successfully.',
             'ticket' => $ticket
         ], 200);
+    }
+
+    // Admin opened the ticket: clear its "unread" flag in the admin list.
+    public function markRead($data)
+    {
+        $ticket = Ticket::findOrFail($data->id);
+
+        if (auth()->user()->user_level_id != 1) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        if ($ticket->admin_unread) {
+            $ticket->forceFill(['admin_unread' => false])->save();
+        }
+
+        return response()->json(['message' => 'Ticket marked as read.'], 200);
     }
 
 

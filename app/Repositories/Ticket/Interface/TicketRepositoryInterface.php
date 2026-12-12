@@ -8,5 +8,6 @@ interface TicketRepositoryInterface
     public function store($request);
     public function addComment($request);
     public function statusChange($request);
+    public function markRead($request);
     
 }
